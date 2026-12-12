@@ -1,0 +1,68 @@
+name: Build patched image
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Тег оригинала, например v4.1.4 (пусто = последний релиз)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Выбрать версию оригинала
+        id: ver
+        env:
+          INPUT_REF: ${{ inputs.ref }}
+        run: |
+          REF="$INPUT_REF"
+          if [ -z "$REF" ]; then
+            REF=$(curl -fsSL https://api.github.com/repos/rdborg/Mediarium/releases/latest | python3 -c "import sys, json; print(json.load(sys.stdin)['tag_name'])")
+          fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Скачать исходники оригинала
+        uses: actions/checkout@v4
+        with:
+          repository: rdborg/Mediarium
+          ref: ${{ steps.ver.outputs.ref }}
+
+      - name: Применить правки
+        run: |
+          python3 - <<'EOF'
+          def sub(path, old, new):
+              s = open(path, encoding="utf-8").read()
+              assert s.count(old) == 1, f"не нашёл строку в {path}: {old}"
+              open(path, "w", encoding="utf-8").write(s.replace(old, new))
+          sub("internal/api/handlers_wanted.go", 'if custom == "" && !matchesMovie(res.Title, m) {', 'if false && custom == "" && !matchesMovie(res.Title, m) {')
+          sub("internal/api/handlers_series_search.go", '} else if custom == "" && (!matchesShowForRel(', '} else if false && custom == "" && (!matchesShowForRel(')
+          sub("internal/api/books_api.go", 'const manualSearchWait = 25 * time.Second', 'const manualSearchWait = 55 * time.Second')
+          sub("web/src/api.ts", 'const READ_TIMEOUT_MS = 30_000', 'const READ_TIMEOUT_MS = 60_000')
+          print("правки применены")
+          EOF
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ghcr.io/${{ steps.ver.outputs.owner }}/mediarium:latest
+            ghcr.io/${{ steps.ver.outputs.owner }}/mediarium:${{ steps.ver.outputs.ref }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
