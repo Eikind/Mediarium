@@ -45,6 +45,7 @@ jobs:
           sub("internal/api/handlers_series_search.go", '} else if custom == "" && (!matchesShowForRel(', '} else if false && custom == "" && (!matchesShowForRel(')
           sub("internal/api/books_api.go", 'const manualSearchWait = 25 * time.Second', 'const manualSearchWait = 55 * time.Second')
           sub("web/src/api.ts", 'const READ_TIMEOUT_MS = 30_000', 'const READ_TIMEOUT_MS = 60_000')
+          sub("internal/api/resume_interrupted.go", 'return s.torrentReleasesOn() && s.itemTorrentRoute(it) == indexers.RouteBuiltin', 'route := s.itemTorrentRoute(it); return route == indexers.RouteClient || (s.torrentReleasesOn() && route == indexers.RouteBuiltin)')
           print("правки применены")
           EOF
 
