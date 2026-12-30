@@ -48,32 +48,30 @@ jobs:
           sub("internal/api/resume_interrupted.go", 'return s.torrentReleasesOn() && s.itemTorrentRoute(it) == indexers.RouteBuiltin', 'route := s.itemTorrentRoute(it); return route == indexers.RouteClient || (s.torrentReleasesOn() && route == indexers.RouteBuiltin)')
                     sub("internal/indexers/engine.go", 'query = SearchText(query)', 'rawQuery := query; query = SearchText(query)')
           sub("internal/indexers/engine.go", 'results, err = client.Search(reqCtx, query, categories)', 'results, err = client.Search(reqCtx, query, categories); if err == nil && len(results) == 0 { for _, alt := range fallbackQueries(rawQuery, query) { inst.Tracker.CountRequest(inst.ID, 1); if r2, e2 := client.Search(reqCtx, alt, categories); e2 == nil && len(r2) > 0 { results = r2; break } } }')
-          with open("internal/indexers/fallback_query.go", "w", encoding="utf-8") as f:
-              f.write(r'''package indexers
-
-              import (
-                  "regexp"
-                  "strings"
-              )
-
-              var seasonTail = regexp.MustCompile(`(?i)\s+S\d{1,2}(?:E\d{1,3})?$`)
-
-              func fallbackQueries(raw, cleaned string) []string {
-                  var out []string
-                  seen := map[string]bool{cleaned: true}
-                  add := func(q string) {
-                      q = strings.Join(strings.Fields(q), " ")
-                      if q != "" && !seen[q] {
-                          seen[q] = true
-                          out = append(out, q)
-                      }
-                  }
-                  add(seasonTail.ReplaceAllString(raw, ""))
-                  add(seasonTail.ReplaceAllString(cleaned, ""))
-                  add(raw)
-                  return out
-              }
-              ''')
+          sub("internal/indexers/engine.go", 'query = SearchText(query)', 'rawQuery := query; query = SearchText(query)')
+          sub("internal/indexers/engine.go", 'results, err = client.Search(reqCtx, query, categories)', 'results, err = client.Search(reqCtx, query, categories); if err == nil && len(results) == 0 { for _, alt := range fallbackQueries(rawQuery, query) { inst.Tracker.CountRequest(inst.ID, 1); if r2, e2 := client.Search(reqCtx, alt, categories); e2 == nil && len(r2) > 0 { results = r2; break } } }')
+          open("internal/indexers/fallback_query.go", "w", encoding="utf-8").write(r'''package indexers
+          import (
+          "regexp"
+          "strings"
+          )
+          var seasonTail = regexp.MustCompile(`(?i)\s+S\d{1,2}(?:E\d{1,3})?$`)
+          func fallbackQueries(raw, cleaned string) []string {
+          var out []string
+          seen := map[string]bool{cleaned: true}
+          add := func(q string) {
+          q = strings.Join(strings.Fields(q), " ")
+          if q != "" && !seen[q] {
+          seen[q] = true
+          out = append(out, q)
+          }
+          }
+          add(seasonTail.ReplaceAllString(raw, ""))
+          add(seasonTail.ReplaceAllString(cleaned, ""))
+          add(raw)
+          return out
+          }
+          ''')
           print("правки применены")
           EOF
 
