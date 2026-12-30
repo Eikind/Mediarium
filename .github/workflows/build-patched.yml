@@ -46,8 +46,6 @@ jobs:
           sub("internal/api/books_api.go", 'const manualSearchWait = 25 * time.Second', 'const manualSearchWait = 55 * time.Second')
           sub("web/src/api.ts", 'const READ_TIMEOUT_MS = 30_000', 'const READ_TIMEOUT_MS = 60_000')
           sub("internal/api/resume_interrupted.go", 'return s.torrentReleasesOn() && s.itemTorrentRoute(it) == indexers.RouteBuiltin', 'route := s.itemTorrentRoute(it); return route == indexers.RouteClient || (s.torrentReleasesOn() && route == indexers.RouteBuiltin)')
-                    sub("internal/indexers/engine.go", 'query = SearchText(query)', 'rawQuery := query; query = SearchText(query)')
-          sub("internal/indexers/engine.go", 'results, err = client.Search(reqCtx, query, categories)', 'results, err = client.Search(reqCtx, query, categories); if err == nil && len(results) == 0 { for _, alt := range fallbackQueries(rawQuery, query) { inst.Tracker.CountRequest(inst.ID, 1); if r2, e2 := client.Search(reqCtx, alt, categories); e2 == nil && len(r2) > 0 { results = r2; break } } }')
           sub("internal/indexers/engine.go", 'query = SearchText(query)', 'rawQuery := query; query = SearchText(query)')
           sub("internal/indexers/engine.go", 'results, err = client.Search(reqCtx, query, categories)', 'results, err = client.Search(reqCtx, query, categories); if err == nil && len(results) == 0 { for _, alt := range fallbackQueries(rawQuery, query) { inst.Tracker.CountRequest(inst.ID, 1); if r2, e2 := client.Search(reqCtx, alt, categories); e2 == nil && len(r2) > 0 { results = r2; break } } }')
           open("internal/indexers/fallback_query.go", "w", encoding="utf-8").write(r'''package indexers
