@@ -70,6 +70,12 @@ jobs:
           return out
           }
           ''')
+          sub("internal/api/handlers_movie_detail.go", 'Homepage      string                     `json:"homepage,omitempty"`', 'Homepage      string                     `json:"homepage,omitempty"`; OriginalTitle string `json:"originalTitle,omitempty"`')
+          sub("internal/api/handlers_movie_detail.go", 'Homepage: tmdbMovie.Homepage, IMDBID: tmdbMovie.IMDBID,', 'Homepage: tmdbMovie.Homepage, OriginalTitle: tmdbMovie.OriginalTitle, IMDBID: tmdbMovie.IMDBID,')
+          sub("internal/api/handlers_movie_detail.go", 'Homepage      string             `json:"homepage,omitempty"`', 'Homepage      string             `json:"homepage,omitempty"`; OriginalTitle string `json:"originalTitle,omitempty"`')
+          sub("internal/api/handlers_movie_detail.go", 'Language: show.OriginalLanguage, Homepage: show.Homepage,', 'Language: show.OriginalLanguage, Homepage: show.Homepage, OriginalTitle: show.OriginalName,')
+          sub("web/src/components/TitleHero.tsx", 'export interface HeroInfo {', 'export interface HeroInfo { originalTitle?: string;')
+          sub("web/src/components/TitleHero.tsx", '{info.title} {info.year ? <span className="title-year">({info.year})</span> : null}', '{info.title} {info.year ? <span className="title-year">({info.year})</span> : null}{info.originalTitle && info.originalTitle.trim().toLowerCase() !== info.title.trim().toLowerCase() ? <span style={{ display: \'block\', fontSize: \'0.26em\', fontWeight: 400, lineHeight: 1.3, marginTop: \'0.6em\', opacity: 0.7 }}>Оригинальное название: {info.originalTitle}</span> : null}')
           print("правки применены")
           EOF
 
